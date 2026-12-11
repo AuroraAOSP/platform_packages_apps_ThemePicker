@@ -79,6 +79,7 @@ android_library {
         "androidx.compose.foundation_foundation",
         "androidx.compose.foundation_foundation-layout",
         "androidx.compose.material3_material3",
+        "androidx.compose.material_material-icons-extended",
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui",
         "androidx.compose.ui_ui-tooling",
@@ -111,7 +112,10 @@ java_defaults {
         "librenderscript-toolkit",
     ],
 
-    required: ["android.software.theme_picker.xml"],
+    required: [
+        "android.software.theme_picker.xml",
+        "default-permissions_com.android.wallpaper",
+    ],
 
     use_embedded_native_libs: true,
 
@@ -140,6 +144,14 @@ prebuilt_etc {
     src: "android.software.theme_picker.xml",
 }
 
+prebuilt_etc {
+    name: "default-permissions_com.android.wallpaper",
+    system_ext_specific: true,
+    sub_dir: "default-permissions",
+    src: "default-permissions_com.android.wallpaper.xml",
+    filename_from_src: true,
+}
+
 //
 // Build app code.
 //
@@ -152,6 +164,7 @@ android_app {
     manifest: "AndroidManifest.xml",
     additional_manifests: [":WallpaperPicker2_Manifest"],
     overrides: [
+        "WallpaperCropper",
         "WallpaperPicker",
         "WallpaperPicker2",
     ],

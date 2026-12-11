@@ -38,6 +38,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.customization.model.color.ColorOptionImpl
+import com.android.customization.gallery.ui.LockScreenGalleryActivity
 import com.android.customization.picker.clock.ui.binder.ClockFloatingSheetBinder
 import com.android.customization.picker.clock.ui.view.ClockConstraintLayoutHostView
 import com.android.customization.picker.clock.ui.view.ClockConstraintLayoutHostView.Companion.addClockViews
@@ -73,7 +74,6 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOpti
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.google.android.material.snackbar.Snackbar
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineName
@@ -313,10 +313,14 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
 
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    optionsViewModel.onCustomizeClockClicked.collect {
-                        optionClock.setOnClickListener { _ -> it?.invoke() }
-                    }
+                // Clocks are chosen in the lock screen customiser, where the rest of the lock
+                // screen is: a face picked here would be covered by its custom clock styles.
+                optionClock.setOnClickListener { entry ->
+                    entry.context.startActivity(
+                        Intent(ACTION_LOCK_SCREENS)
+                            .setPackage(entry.context.packageName)
+                            .putExtra(LockScreenGalleryActivity.EXTRA_CLOCK, true)
+                    )
                 }
 
                 launch {
@@ -398,7 +402,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                 }
                         } else {
                             val previewIconPackageName =
-                                view.context.resources.getString(R.string.camera_package)
+                                view.context.resources.getString(R.string.preview_icon_package)
                             val appIconDrawable =
                                 ShapeIconViewBinder.loadAppIcon(
                                     view.context,
@@ -854,23 +858,6 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                 )
                         }
                 }
-
-                launch {
-                    clockPickerViewModel.showClockFacePresetGroupIndexUpdateToast.collect {
-                        presetGroupIndex ->
-                        val clockStyle: String =
-                            rootView.resources.getString(
-                                if (presetGroupIndex == 0) R.string.clock_style_round
-                                else R.string.clock_style_sharp
-                            )
-                        val toastMessage: String =
-                            rootView.resources.getString(
-                                R.string.clock_style_update_toast,
-                                clockStyle,
-                            )
-                        Snackbar.make(rootView, toastMessage, Snackbar.LENGTH_SHORT).show()
-                    }
-                }
             }
         }
     }
@@ -903,3 +890,5 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
         private const val BACKGROUND_CONTEXT = "backgroundContext"
     }
 }
+
+private const val ACTION_LOCK_SCREENS = "com.android.wallpaper.action.LOCK_SCREENS"

@@ -18,6 +18,10 @@
     <uses-permission android:name="android.permission.CUSTOMIZE_SYSTEM_UI" />
     <uses-permission android:name="android.permission.BIND_WALLPAPER"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <!-- Reads the depth wallpaper subject saved in shared storage. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="org.omnirom.omnijaws.READ_WEATHER"/>
     <uses-permission android:name="android.permission.READ_WALLPAPER_INTERNAL"/>
     <uses-permission android:name="android.permission.SET_WALLPAPER"/>
     <uses-permission android:name="android.permission.SET_WALLPAPER_DIM_AMOUNT" />
@@ -33,6 +37,8 @@
         <package android:name="com.android.launcher3"/>
         <package android:name="com.android.settings"/>
         <package android:name="com.android.systemui"/>
+        <package android:name="org.uwuaosp.settingsext"/>
+        <package android:name="org.omnirom.omnijaws"/>
         <package android:name="com.google.pixel.livewallpaper" />
         <!-- Package of camera for icon shape -->
         <package android:name="com.android.camera2" />
@@ -129,6 +135,46 @@
             android:authorities="com.google.android.apps.wallpaper.recents"
             android:exported="true"
             android:permission="com.android.wallpaper.permission.ACCESS_RECENT_WALLPAPERS" />
+
+        <activity
+            android:name="com.android.customization.gallery.ui.LockScreenGalleryActivity"
+            android:label="@string/gallery_title"
+            android:theme="@style/LockScreenGalleryTheme"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.android.wallpaper.lockscreens">
+            <intent-filter>
+                <action android:name="com.android.wallpaper.action.LOCK_SCREENS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name="com.android.customization.gallery.GalleryEffectService"
+            android:label="@string/gallery_effects_wallpaper"
+            android:permission="android.permission.BIND_WALLPAPER"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/gallery_wallpaper" />
+        </service>
+
+        <service
+            android:name="com.android.customization.gallery.GalleryWallpaperService"
+            android:label="@string/gallery_live_wallpaper"
+            android:permission="android.permission.BIND_WALLPAPER"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/gallery_wallpaper" />
+        </service>
 
     </application>
 </manifest>
